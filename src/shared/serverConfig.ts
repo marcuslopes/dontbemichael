@@ -28,7 +28,7 @@ function merge<T>(base: T, override: Partial<T> | undefined): T {
 export function loadServerConfig(): ServerConfig {
   const base: ServerConfig = {
     provider: (process.env.PROVIDER ?? 'anthropic').toLowerCase() as HeadlessProvider,
-    model: process.env.MODEL ?? 'gpt-4o-mini',
+    model: process.env.MODEL ?? 'gpt-5',
     openai: {
       apiKey: process.env.OPENAI_API_KEY ?? '',
       baseURL: process.env.OPENAI_BASE_URL,

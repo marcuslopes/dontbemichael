@@ -25,7 +25,7 @@ API_KEY=$(az keyvault secret show --vault-name "$VAULT" --name "$API_SECRET_NAME
 BASE_URL=$(az keyvault secret show --vault-name "$VAULT" --name "$BASE_URL_SECRET_NAME" --query value -o tsv)
 ORG=$(az keyvault secret show --vault-name "$VAULT" --name "$ORG_SECRET_NAME" --query value -o tsv 2>/dev/null || true)
 
-MODEL=${MODEL:-gpt-4o-mini}
+MODEL=${MODEL:-gpt-5}
 
 # Ensure image exists
 if ! docker image inspect dbm-server:local >/dev/null 2>&1; then

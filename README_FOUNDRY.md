@@ -3,7 +3,7 @@
 Configuration
 - Env vars (local):
   - PROVIDER=openai | anthropic (headless currently supports openai)
-  - MODEL=gpt-4o-mini (example)
+  - MODEL=gpt-5 (example)
   - OPENAI_API_KEY=...
   - OPENAI_BASE_URL=https://<your-foundry-endpoint>
   - OPENAI_ORG=<optional>
@@ -23,7 +23,7 @@ Container
 ```
 docker build -t dbm-server:local .
 docker run --rm -p 3000:3000 \
-  -e PROVIDER=openai -e MODEL=gpt-4o-mini \
+  -e PROVIDER=openai -e MODEL=gpt-5 \
   -e OPENAI_API_KEY=*** -e OPENAI_BASE_URL=https://<foundry> \
   dbm-server:local
 ```
