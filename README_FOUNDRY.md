@@ -36,16 +36,23 @@ Azure DevOps pipeline
   - KEYVAULT_NAME (for AzureKeyVault@2)
 - Secrets: OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_ORG
 
-Local: fetch secrets from Azure Key Vault and run
-- Helper script: tools/run-server-with-akv.sh
-- Usage:
+Local: fetch or provision Azure Key Vault and run
+- Fast path (existing Key Vault):
 ```
 # One-time: build image
 npm run build:server && docker build -t dbm-server:local .
 # Run with Key Vault secrets (reads OPENAI-API-KEY, OPENAI-BASE-URL, OPENAI-ORG)
 ./tools/run-server-with-akv.sh <your-keyvault-name>
 ```
+- Provision new Key Vault (creates RG+KV, sets secrets, then runs):
+```
+# Required env: KV_NAME, OPENAI_API_KEY, OPENAI_BASE_URL
+# Optional env: RG_NAME (default kv-$KV_NAME), LOCATION (default canadacentral), OPENAI_ORG
+KV_NAME=my-dbm-kv OPENAI_API_KEY=*** OPENAI_BASE_URL=https://<foundry> \
+  ./tools/provision-akv-and-run.sh
+```
 
 References
 - OpenAI Node SDK: https://github.com/openai/openai-node
 - API reference: https://platform.openai.com/docs/api-reference
+- Azure Key Vault CLI: https://learn.microsoft.com/azure/key-vault/secrets/quick-create-cli
