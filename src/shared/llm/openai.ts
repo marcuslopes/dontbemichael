@@ -22,13 +22,15 @@ export function makeOpenAIClient(opts: OpenAIOptions): OpenAI {
 export async function simpleChat(
   client: OpenAI,
   model: string,
-  userText: string
+  userText: string,
+  opts?: { signal?: AbortSignal }
 ): Promise<{ text: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } }> {
   try {
     const res = await client.chat.completions.create({
       model,
-      messages: [{ role: 'user', content: userText }]
-    });
+      messages: [{ role: 'user', content: userText }],
+      signal: opts?.signal as any
+    } as any);
     const choice = res.choices?.[0]?.message?.content ?? '';
     return { text: choice ?? '', usage: res.usage };
   } catch (err: any) {
