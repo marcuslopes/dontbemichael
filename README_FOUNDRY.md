@@ -36,6 +36,16 @@ Azure DevOps pipeline
   - KEYVAULT_NAME (for AzureKeyVault@2)
 - Secrets: OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_ORG
 
+Local: fetch secrets from Azure Key Vault and run
+- Helper script: tools/run-server-with-akv.sh
+- Usage:
+```
+# One-time: build image
+npm run build:server && docker build -t dbm-server:local .
+# Run with Key Vault secrets (reads OPENAI-API-KEY, OPENAI-BASE-URL, OPENAI-ORG)
+./tools/run-server-with-akv.sh <your-keyvault-name>
+```
+
 References
 - OpenAI Node SDK: https://github.com/openai/openai-node
 - API reference: https://platform.openai.com/docs/api-reference
