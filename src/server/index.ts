@@ -6,6 +6,73 @@ const cfg = loadServerConfig();
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
+// Minimal HTML status + playground
+app.get('/', (_req, res) => {
+  res.type('html').send(`<!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Don't Be Michael — Headless API</title>
+    <style>
+      body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;line-height:1.4;margin:2rem;max-width:920px}
+      h1{margin:0 0 0.5rem}
+      .muted{color:#666}
+      textarea{width:100%;min-height:120px;padding:0.75rem;font:inherit}
+      button{padding:0.5rem 0.9rem;font:inherit}
+      pre{background:#0b1020;color:#e6f0ff;padding:1rem;overflow:auto;border-radius:6px}
+      .row{display:flex;gap:1rem;flex-wrap:wrap}
+      .card{border:1px solid #ddd;padding:1rem;border-radius:8px}
+    </style>
+  </head>
+  <body>
+    <h1>Headless API</h1>
+    <p class="muted">Health: <code>/health</code> · Run: <code>POST /run</code></p>
+    <div class="row">
+      <div class="card" style="flex:2 1 520px">
+        <h3>Try it</h3>
+        <textarea id="task" placeholder="Describe a task... e.g., Say hi"></textarea>
+        <div style="margin:0.5rem 0">
+          <label>Agent (optional): <input id="agent" placeholder="default" /></label>
+        </div>
+        <button id="go">Run</button>
+        <div id="out" style="margin-top:1rem;display:none">
+          <h4>Response</h4>
+          <pre id="resp"></pre>
+        </div>
+      </div>
+      <div class="card" style="flex:1 1 280px">
+        <h3>Config</h3>
+        <ul>
+          <li>Provider: <code>${cfg.provider}</code></li>
+          <li>Model: <code>${cfg.model}</code></li>
+          <li>Port: <code>${cfg.server.port}</code></li>
+        </ul>
+        <p class="muted">OPENAI_* must be set when provider = <code>openai</code>.</p>
+      </div>
+    </div>
+    <script>
+      const go = document.getElementById('go');
+      const taskEl = document.getElementById('task');
+      const agentEl = document.getElementById('agent');
+      const out = document.getElementById('out');
+      const resp = document.getElementById('resp');
+      go.addEventListener('click', async () => {
+        const body = { task: taskEl.value, agent: agentEl.value || undefined };
+        resp.textContent = '…running'; out.style.display='block';
+        try {
+          const r = await fetch('/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+          const text = await r.text();
+          resp.textContent = text;
+        } catch (e) {
+          resp.textContent = String(e);
+        }
+      });
+    </script>
+  </body>
+  </html>`);
+});
+
 // Basic health
 app.get('/health', (_req, res) => res.status(200).send('ok'));
 
