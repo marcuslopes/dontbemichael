@@ -25,6 +25,18 @@ API_KEY=$(az keyvault secret show --vault-name "$VAULT" --name "$API_SECRET_NAME
 BASE_URL=$(az keyvault secret show --vault-name "$VAULT" --name "$BASE_URL_SECRET_NAME" --query value -o tsv)
 ORG=$(az keyvault secret show --vault-name "$VAULT" --name "$ORG_SECRET_NAME" --query value -o tsv 2>/dev/null || true)
 
+# Allow explicit override via env if KV value is wrong
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  BASE_URL="$OPENAI_BASE_URL"
+fi
+
+# Validate base URL (must include host; typically ends with /v1)
+if [[ -z "$BASE_URL" || "$BASE_URL" == "http://" || "$BASE_URL" == "https://" ]]; then
+  echo "ERROR: OPENAI_BASE_URL is invalid ('$BASE_URL'). Set a full URL like https://<host>/v1" 1>&2
+  echo "Fix: az keyvault secret set --vault-name '$VAULT' --name '$BASE_URL_SECRET_NAME' --value 'https://<host>/v1'" 1>&2
+  exit 1
+fi
+
 MODEL=${MODEL:-gpt-5}
 
 # Ensure image exists
@@ -46,6 +58,8 @@ for i in $(seq 1 30); do
   code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/health || true)
   if [[ "$code" == "200" ]]; then
     echo "Server running: http://127.0.0.1:3000/ (health at /health)."
+    # Output quick diagnostics
+    curl -s http://127.0.0.1:3000/diag || true
     exit 0
   fi
   sleep 0.3

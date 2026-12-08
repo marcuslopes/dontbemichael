@@ -76,6 +76,33 @@ app.get('/', (_req, res) => {
 // Basic health
 app.get('/health', (_req, res) => res.status(200).send('ok'));
 
+// Diagnostics (no secrets)
+app.get('/diag', async (_req, res) => {
+  const info: any = {
+    provider: cfg.provider,
+    model: cfg.model,
+    server: cfg.server,
+    openai: {
+      apiKeyPresent: Boolean(cfg.openai.apiKey),
+      baseURL: cfg.openai.baseURL || null,
+      organization: cfg.openai.organization || null,
+      maxRetries: cfg.openai.maxRetries,
+      timeoutMs: cfg.openai.timeoutMs
+    }
+  };
+  // Try reachability of baseURL (401/403/404 imply reachable)
+  if (cfg.provider === 'openai' && cfg.openai.baseURL) {
+    try {
+      const u = cfg.openai.baseURL.replace(/\/$/, '') + '/models';
+      const r = await fetch(u, { headers: { Authorization: `Bearer ${cfg.openai.apiKey || 'redacted'}` } } as any);
+      info.reach = { url: u, status: r.status, ok: r.ok };
+    } catch (e: any) {
+      info.reach = { url: cfg.openai.baseURL, error: e?.message || String(e) };
+    }
+  }
+  res.json(info);
+});
+
 // Single-shot run
 app.post('/run', async (req, res) => {
   const abort = new AbortController();
@@ -89,7 +116,7 @@ app.post('/run', async (req, res) => {
     res.json(out);
   } catch (err: any) {
     const status = err?.retryable ? 429 : 500;
-    res.status(status).json({ error: err?.message ?? 'run failed' });
+    res.status(status).json({ error: err?.message ?? 'run failed', code: err?.code, status: err?.status });
   } finally {
     clearTimeout(to);
   }
